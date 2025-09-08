@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1 class="text-4xl font-bold mb-6 text-gray-800">Events</h1>
+
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 space-y-4 md:space-y-0">
+        <form method="GET" action="" class="flex items-center space-x-4">
+            <input type="text" name="query" placeholder="Search by title..." value="{{ search_form.query.value|default:'' }}" class="px-4 py-2 border rounded-full">
+            <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition">Search</button>
+            <input type="hidden" name="filter" value="{{ filter_option }}"> 
+        </form>
+        
+        <div class="flex space-x-2">
+            <a href="?filter=upcoming" class="px-4 py-2 rounded-full font-medium transition {% if filter_option == 'upcoming' %}bg-indigo-600 text-white{% else %}bg-gray-200 text-gray-800{% endif %}">
+                Upcoming Events
+            </a>
+            <a href="?filter=past" class="px-4 py-2 rounded-full font-medium transition {% if filter_option == 'past' %}bg-indigo-600 text-white{% else %}bg-gray-200 text-gray-800{% endif %}">
+                Past Events
+            </a>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for event in events %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition duration-300">
+                <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-2">{{ event.title }}</h2>
+                    <p class="text-gray-600 text-sm mb-4">{{ event.date|date:"F d, Y P" }}</p>
+                    <a href="{% url 'event_detail' event.id %}" class="inline-block bg-indigo-500 text-white px-4 py-2 rounded-full hover:bg-indigo-600 transition duration-300">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-gray-500 text-lg">No events found.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <div class="flex justify-center mt-8 space-x-2">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&filter={{ filter_option }}&query={{ search_form.query.value|default:'' }}" class="px-4 py-2 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 transition">Previous</a>
+        {% endif %}
+        
+        <span class="px-4 py-2 rounded-full bg-indigo-600 text-white">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&filter={{ filter_option }}&query={{ search_form.query.value|default:'' }}" class="px-4 py-2 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300 transition">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden p-6 mt-6">
+        <h1 class="text-4xl font-bold mb-4 text-gray-800">{{ event.title }}</h1>
+        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-96 object-cover rounded-md mb-6">
+        
+        <div class="prose max-w-none">
+            <p class="text-lg text-gray-700">Date: {{ event.date|date:"F d, Y" }} at {{ event.date|time:"P" }}</p>
+            <p class="text-lg text-gray-700">Organizer: {{ event.organizer.username }}</p>
+            <p class="mt-4 text-gray-600">
+                Join us for an exciting event! Meet new people and learn something new.
+            </p>
+        </div>
+        
+        <div class="mt-8 flex space-x-4">
+            {% if request.user.is_authenticated %}
+                {% if event.organizer == request.user %}
+                    <a href="{% url 'update_event' event.pk %}" class="px-6 py-3 bg-green-600 text-white rounded-full text-lg font-medium hover:bg-green-700 transition duration-300">
+                        Update Event
+                    </a>
+                    <form method="POST" action="{% url 'delete_event' event.pk %}" onsubmit="return confirm('Are you sure you want to delete this event?');">
+                        {% csrf_token %}
+                        <button type="submit" class="px-6 py-3 bg-red-600 text-white rounded-full text-lg font-medium hover:bg-red-700 transition duration-300">
+                            Delete Event
+                        </button>
+                    </form>
+                {% else %}
+                    {% if is_registered %}
+                        <p class="text-green-600 text-lg font-semibold">You are registered!</p>
+                        <form method="POST" action="{% url 'unregister_from_event' event.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="px-6 py-3 bg-gray-600 text-white rounded-full text-lg font-medium hover:bg-gray-700 transition duration-300">
+                                Unregister
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{% url 'register_for_event' event.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-full text-lg font-medium hover:bg-indigo-700 transition duration-300">
+                                Register for Event
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <p class="text-gray-500 text-lg">You must be logged in to register for this event.</p>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="inline-block mt-4 px-6 py-3 bg-gray-600 text-white rounded-full text-lg font-medium hover:bg-gray-700 transition duration-300">
+                    Log in to Register
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
